@@ -25,6 +25,6 @@ jobs:
           for rel in rels[:5]:
               print(rel.get("name"),rel.get("type"),rel.get("releaseTime"),rel.get("version",{}).get("name"))
           version="sites/workout-log-8e6cb/versions/a03f50082dd253fd"
-          r2=requests.post(f"https://firebasehosting.googleapis.com/v1beta1/sites/{site}/channels/live/releases",headers=h,json={"type":"ROLLBACK","version":{"name":version}})
+          r2=requests.post(f"https://firebasehosting.googleapis.com/v1beta1/sites/{site}/channels/live/releases",headers=h,params={"versionName":version},json={})
           print("rollback",r2.status_code,r2.text[:500])
           PYEOF
