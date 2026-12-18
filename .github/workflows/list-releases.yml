@@ -1,0 +1,22 @@
+name: List Firebase releases
+on:
+  workflow_dispatch:
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PYEOF'
+          import json,os,requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          creds=service_account.Credentials.from_service_account_info(json.loads(os.environ["SA_JSON"]),scopes=["https://www.googleapis.com/auth/firebase.hosting"])
+          creds.refresh(Request())
+          h={"Authorization":f"Bearer {creds.token}"}
+          r=requests.get("https://firebasehosting.googleapis.com/v1beta1/sites/workout-log-8e6cb/channels/live/releases?pageSize=20",headers=h)
+          for rel in r.json().get("releases",[]):
+              print(rel.get("releaseTime"),rel.get("type"),rel.get("version",{}).get("name"),rel.get("message"))
+          PYEOF
