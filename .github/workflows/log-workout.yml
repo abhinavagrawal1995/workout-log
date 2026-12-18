@@ -1,0 +1,46 @@
+name: Log workout entry
+on:
+  workflow_dispatch:
+    inputs:
+      uid:
+        required: true
+      workout_json:
+        required: true
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q google-auth requests
+      - env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          UID: ${{ inputs.uid }}
+          WORKOUT_JSON: ${{ inputs.workout_json }}
+        run: |
+          python3 - <<'PYEOF'
+          import json,os,requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          sa=json.loads(os.environ["SA_JSON"])
+          creds=service_account.Credentials.from_service_account_info(sa,scopes=["https://www.googleapis.com/auth/datastore"])
+          creds.refresh(Request())
+          h={"Authorization":f"Bearer {creds.token}"}
+          uid=os.environ["UID"]; w=json.loads(os.environ["WORKOUT_JSON"])
+          base=f"https://firestore.googleapis.com/v1/projects/workout-log-8e6cb/databases/(default)/documents/users/{uid}/workouts"
+          def val(v):
+              if isinstance(v,str): return {"stringValue":v}
+              if isinstance(v,bool): return {"booleanValue":v}
+              if isinstance(v,int): return {"integerValue":str(v)}
+              if isinstance(v,float): return {"doubleValue":v}
+              if isinstance(v,list): return {"arrayValue":{"values":[val(x) for x in v]}}
+              if isinstance(v,dict): return {"mapValue":{"fields":{k:val(x) for k,x in v.items()}}}
+          r=requests.get(base,headers=h,params={"pageSize":300})
+          for d in r.json().get("documents",[]):
+              f=d.get("fields",{})
+              if f.get("date",{}).get("stringValue")==w["date"] and f.get("routineName",{}).get("stringValue")==w["routineName"]:
+                  print("DUPLICATE, not logging"); raise SystemExit(0)
+          r=requests.post(base,headers=h,json={"fields":{k:val(v) for k,v in w.items()}})
+          print("log",r.status_code,r.text[:300])
+          PYEOF
