@@ -111,7 +111,7 @@ function generateTableHeader(maxSets, canDelete, strategy) {
   let html = `<thead class="table-dark"><tr><th class="text-center">#</th><th>Date</th>`;
   html += strategy.headerCells(maxSets);
   html += `<th>${strategy.aggregateLabel}</th>`;
-  if (canDelete) html += `<th>Action</th>`;
+  if (canDelete) html += `<th></th>`;
   html += `</tr>`;
 
   const subHeader = strategy.subHeaderRow(maxSets, canDelete);
