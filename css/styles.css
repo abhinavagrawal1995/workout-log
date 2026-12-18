@@ -1,3 +1,6 @@
 @media (max-width: 768px) {
   .table .btn { padding: 0.15rem 0.35rem; font-size: 0.75rem; }
 }
+
+.delete-workout-btn { display: none !important; }
+body.edit-mode .delete-workout-btn { display: inline-block !important; }
