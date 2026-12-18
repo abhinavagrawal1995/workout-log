@@ -111,6 +111,7 @@
             <h6 class="fw-bold mb-0">
               <i class="bi bi-graph-up text-primary me-1"></i>Routine Progress
             </h6>
+            <button id="edit-mode-btn" class="btn btn-outline-secondary btn-sm" type="button"><i class="bi bi-pencil me-1"></i>Edit</button>
             <button id="back-to-input-btn" class="btn btn-outline-primary btn-sm">
               <i class="bi bi-arrow-left me-1"></i>Back
             </button>
@@ -137,6 +138,12 @@
         if (ta.value.length > 200 && !confirm('Clear the pasted workout?')) return;
         ta.value = '';
         ta.focus();
+      });
+    </script>
+  <script>
+      document.getElementById('edit-mode-btn').addEventListener('click', (e) => {
+        const on = document.body.classList.toggle('edit-mode');
+        e.currentTarget.innerHTML = on ? '<i class="bi bi-check-lg me-1"></i>Done' : '<i class="bi bi-pencil me-1"></i>Edit';
       });
     </script>
   </body>
