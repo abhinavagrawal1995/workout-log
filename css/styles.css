@@ -329,3 +329,4 @@ body {
   #tab-buttons-container { flex-wrap: wrap; overflow-x: visible; justify-content: center !important; }
   .nav-pills { flex-wrap: wrap; overflow-x: visible; }
 }
+.dev-mode-indicator { top: auto; bottom: 8px; }
