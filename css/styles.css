@@ -325,3 +325,7 @@ body {
   #log-btn { min-height: 56px; }
   #clear-btn { min-width: 92px; }
 }
+@media (max-width: 768px) {
+  #tab-buttons-container { flex-wrap: wrap; overflow-x: visible; justify-content: center !important; }
+  .nav-pills { flex-wrap: wrap; overflow-x: visible; }
+}
