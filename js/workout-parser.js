@@ -34,6 +34,7 @@ export class WorkoutParser {
       }
 
       if (state === "PARSE_EXERCISES") {
+        if (/^@/.test(line) || /^https?:\/\//i.test(line)) continue;
         const exerciseMatch = line.match(/^([A-Za-z0-9\s'\-]+?)(?:\s*\((.*?)\))?$/);
         if (exerciseMatch) {
           if (currentExercise) workout.exercises.push(currentExercise);
