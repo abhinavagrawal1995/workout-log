@@ -341,3 +341,11 @@ body {
   .table th, .table td { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .workout-date { white-space: normal; }
 }
+@media (max-width: 768px) {
+  #tab-buttons-container { position: static; background: transparent; }
+  .table th:first-child, .table td:first-child { display: none; }
+  .table { font-size: 0.68rem; }
+  .table th, .table td { padding: 0.35rem 0.08rem; text-align: center; }
+  .table th:nth-child(2), .table td:nth-child(2) { text-align: left; width: 52px; }
+  .badge-routine { display: none; }
+}
