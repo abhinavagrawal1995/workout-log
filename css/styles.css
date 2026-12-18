@@ -308,3 +308,20 @@ body {
     gap: 0.4rem;
   }
 }
+
+/* Phone history UX */
+@media (max-width: 768px) {
+  #output-page .d-flex.justify-content-between { flex-direction: row; align-items: center; }
+  #back-to-input-btn { padding: 0.5rem 1rem; font-size: 0.95rem; }
+  #tab-buttons-container { position: sticky; top: 0; z-index: 5; background: #f0f2f5; padding: 6px 2px; justify-content: flex-start !important; scrollbar-width: none; }
+  #tab-buttons-container::-webkit-scrollbar { display: none; }
+  .nav-pills .nav-link { padding: 0.55rem 0.9rem; font-size: 0.85rem; }
+  .table-responsive { max-height: none; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table { font-size: 0.8rem; min-width: 520px; }
+  .table td { padding: 0.45rem 0.35rem; }
+  .table th { font-size: 0.65rem; }
+  .exercise-header { padding: 0.7rem 0.8rem !important; }
+  .exercise-header h4 { font-size: 1rem; }
+  #log-btn { min-height: 56px; }
+  #clear-btn { min-width: 92px; }
+}
