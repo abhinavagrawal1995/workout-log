@@ -36,7 +36,7 @@ function formatTotalTime(totalSeconds) {
 
 const weightStrategy = {
   colsPerSet: 2,
-  aggregateLabel: "Working Volume",
+  aggregateLabel: "Vol",
   subHeaderLabel: "(lbs)",
 
   headerCells(maxSets) {
