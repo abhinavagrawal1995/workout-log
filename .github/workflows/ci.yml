@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - name: Syntax check JS
+        run: for f in $(find . -name '*.js' -not -path './.github/*'); do node --check "$f" || exit 1; done
+      - name: Parser tests
+        run: node tests/parser.test.mjs
+      - name: Stylesheet sanity
+        run: |
+          lines=$(wc -l < css/styles.css); echo "styles.css $lines lines"
+          test "$lines" -gt 200
+          grep -q exercise-header css/styles.css
+          grep -q delete-workout-btn css/styles.css
+      - name: No secrets in repo
+        run: "! grep -rInE 'FIREBASE_SERVICE_ACCOUNT|private_key|BEGIN PRIVATE' --exclude-dir=.git --exclude-dir=.github . | grep -v firebase-config"
