@@ -111,7 +111,7 @@ function generateTableHeader(maxSets, canDelete, strategy) {
   let html = `<thead class="table-dark"><tr><th class="text-center">#</th><th>Date</th>`;
   html += strategy.headerCells(maxSets);
   html += `<th>${strategy.aggregateLabel}</th>`;
-  if (canDelete) html += `<th></th>`;
+  if (canDelete) html += `<th class="delete-col"></th>`;
   html += `</tr>`;
 
   const subHeader = strategy.subHeaderRow(maxSets, canDelete);
@@ -146,7 +146,7 @@ function generateTableRow(entry, rowNumber, maxSets, canDelete, strategy, isPR =
   html += strategy.formatAggregate(aggregate, isPR);
 
   if (canDelete && entry.workoutId) {
-    html += `<td class="text-center"><button class="btn btn-outline-danger btn-sm delete-workout-btn" data-workout-id="${escapeHtml(entry.workoutId)}" data-date="${escapeHtml(entry.date)}" data-source="${escapeHtml(entry.source || "")}" title="Delete workout"><i class="bi bi-trash"></i></button></td>`;
+    html += `<td class="text-center" class="delete-col"><button class="btn btn-outline-danger btn-sm delete-workout-btn" data-workout-id="${escapeHtml(entry.workoutId)}" data-date="${escapeHtml(entry.date)}" data-source="${escapeHtml(entry.source || "")}" title="Delete workout"><i class="bi bi-trash"></i></button></td>`;
   } else if (canDelete) {
     html += `<td></td>`;
   }
