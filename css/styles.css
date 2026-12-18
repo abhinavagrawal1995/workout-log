@@ -330,3 +330,9 @@ body {
   .nav-pills { flex-wrap: wrap; overflow-x: visible; }
 }
 .dev-mode-indicator { top: auto; bottom: 8px; }
+@media (max-width: 768px) {
+  .table { min-width: 0; width: 100%; font-size: 0.72rem; }
+  .table td { padding: 0.4rem 0.15rem; }
+  .table th { padding: 0.3rem 0.1rem; font-size: 0.58rem; }
+  .row-number { width: 18px; }
+}
