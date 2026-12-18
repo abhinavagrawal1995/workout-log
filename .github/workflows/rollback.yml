@@ -1,0 +1,31 @@
+name: Rollback Firebase Hosting
+on:
+  workflow_dispatch:
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Roll back to previous release
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          pip install -q google-auth requests
+          python3 - <<'PYEOF'
+          import json, os, requests
+          from google.oauth2 import service_account
+          from google.auth.transport.requests import Request
+          info=json.loads(os.environ["SA_JSON"])
+          creds=service_account.Credentials.from_service_account_info(info, scopes=["https://www.googleapis.com/auth/firebase.hosting"])
+          creds.refresh(Request())
+          h={"Authorization":f"Bearer {creds.token}"}
+          site="workout-log-8e6cb"
+          r=requests.get(f"https://firebasehosting.googleapis.com/v1beta1/sites/{site}/channels/live/releases",headers=h)
+          print(r.status_code)
+          rels=r.json().get("releases",[])
+          for rel in rels[:5]:
+              print(rel.get("name"),rel.get("type"),rel.get("releaseTime"),rel.get("version",{}).get("name"))
+          prev=rels[1]
+          version=prev["version"]["name"]
+          r2=requests.post(f"https://firebasehosting.googleapis.com/v1beta1/sites/{site}/channels/live/releases",headers=h,json={"type":"ROLLBACK","versionName":version})
+          print("rollback",r2.status_code,r2.text[:500])
+          PYEOF
