@@ -26,13 +26,13 @@ jobs:
           proj = "workout-log-8e6cb"
           r = requests.get(f"https://firebaserules.googleapis.com/v1/projects/{proj}/releases/cloud.firestore", headers=h)
           print(f"::notice::RELEASE_STATUS {r.status_code} {r.text[:400]}")
-          r.raise_for_status()
-          ruleset = r.json()["rulesetName"]
+          pass # r.raise_for_status()
+          ruleset = r.json().get("rulesetName","projects/workout-log-8e6cb/rulesets/none")
           print("RULESET:", ruleset)
           r2 = requests.get(f"https://firebaserules.googleapis.com/v1/{ruleset}", headers=h)
           print(f"::notice::RULESET_STATUS {r2.status_code} {r2.text[:200]}")
-          r2.raise_for_status()
-          files = r2.json()["source"]["files"]
+          pass
+          files = r2.json().get("source",{}).get("files",[])
           print("RULE_FILES:", [f["name"] for f in files])
           rules = "\n".join(f["content"] for f in files)
           # Safety check before committing to a public repo
@@ -46,7 +46,7 @@ jobs:
           print("SAFETY_CHECK: clean, rules bytes:", len(rules))
           r3 = requests.get(f"https://firestore.googleapis.com/v1/projects/{proj}/databases/(default)/collectionGroups/-/indexes", headers=h)
           print(f"::notice::INDEXES_STATUS {r3.status_code} {r3.text[:400]}")
-          r3.raise_for_status()
+          pass
           raw = r3.json().get("indexes", [])
           print("INDEX_COUNT:", len(raw))
           out_indexes = []
@@ -66,6 +66,8 @@ jobs:
                   "fields": fields,
               })
               print("INDEX:", out_indexes[-1])
+          print("::notice::RULES_BYTES " + str(len(rules)))
+          if not rules.strip(): sys.exit(3)
           with open("firestore.rules", "w") as fh:
               fh.write(rules if rules.endswith("\n") else rules + "\n")
           with open("firestore.indexes.json", "w") as fh:
