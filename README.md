@@ -118,15 +118,15 @@ A modern web-based fitness tracking application that helps you log and analyze y
 3. **Start local development**
 
    ```bash
-   ./tools/dev.sh
+   firebase emulators:start
    ```
 
-   This starts Firebase emulators, creates a test user, and imports sample data.
+   This starts the Firebase Auth, Firestore, and Hosting emulators (ports configured in `firebase.json`).
 
 4. **Open in browser**
    - App: `http://localhost:5050`
    - Emulator UI: `http://localhost:4000`
-   - Login: `test@test.com` / `test123456`
+   - Login: sign up with any email/password in the app — the Auth emulator stores it locally
    - Dev mode: add `?dev=true` to bypass cache
 
 ### Firebase Setup

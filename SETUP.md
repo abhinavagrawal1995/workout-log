@@ -11,11 +11,11 @@
 ### Quick Start
 
 ```bash
-./tools/dev.sh
+firebase emulators:start
 ```
 
-Starts emulators, creates test user, imports backup data.
-Login: `test@test.com` / `test123456`
+Starts the Auth, Firestore, and Hosting emulators (ports configured in `firebase.json`).
+Login: sign up with any email/password in the app — the Auth emulator stores it locally.
 
 - App: http://localhost:5050
 - Emulator UI: http://localhost:4000
@@ -31,7 +31,11 @@ lsof -ti:8080 | xargs kill -9; lsof -ti:9099 | xargs kill -9
 
 ### Export from Production
 
-Open deployed app, log in, paste `tools/browser-export.js` into DevTools console. Downloads JSON.
+```bash
+node tools/backup.js
+```
+
+Exports from production Firestore to `backups/workout-backup-{timestamp}.json`.
 
 ### Export from Emulator
 
@@ -45,12 +49,6 @@ node tools/backup.js --emulator
 node tools/import.js backups/your-backup.json                          # Append
 node tools/import.js backups/your-backup.json --clear                  # Clear first
 node tools/import.js backups/your-backup.json --target-uid NEW_UID     # Remap user
-```
-
-### Fix Warmup Data
-
-```bash
-node tools/fix-warmups.js backups/your-backup.json
 ```
 
 ## Deployment
