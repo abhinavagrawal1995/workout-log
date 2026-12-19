@@ -1,17 +1,20 @@
 name: Export Firestore rules and indexes
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   export:
     runs-on: ubuntu-latest
     steps:
-      - name: Fetch live rules and indexes
+      - uses: actions/checkout@v4
+      - name: Fetch live rules and indexes, commit if clean
         env:
           SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           pip install -q google-auth requests
           python3 - <<'PY'
-          import os, json, requests
+          import os, json, re, sys, requests
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
           info = json.loads(os.environ["SA_JSON"])
@@ -22,20 +25,68 @@ jobs:
           h = {"Authorization": "Bearer " + creds.token}
           proj = "workout-log-8e6cb"
           r = requests.get(f"https://firebaserules.googleapis.com/v1/projects/{proj}/releases/cloud.firestore", headers=h)
-          print("RELEASE_STATUS:", r.status_code)
-          print("===RELEASE_JSON_BEGIN===")
-          print(r.text)
-          print("===RELEASE_JSON_END===")
-          if r.ok:
-              ruleset = r.json().get("rulesetName")
-              r2 = requests.get(f"https://firebaserules.googleapis.com/v1/{ruleset}", headers=h)
-              print("RULESET_STATUS:", r2.status_code)
-              print("===RULESET_JSON_BEGIN===")
-              print(r2.text)
-              print("===RULESET_JSON_END===")
+          print("RELEASE_STATUS:", r.status_code, r.text[:500])
+          r.raise_for_status()
+          ruleset = r.json()["rulesetName"]
+          print("RULESET:", ruleset)
+          r2 = requests.get(f"https://firebaserules.googleapis.com/v1/{ruleset}", headers=h)
+          print("RULESET_STATUS:", r2.status_code)
+          r2.raise_for_status()
+          files = r2.json()["source"]["files"]
+          print("RULE_FILES:", [f["name"] for f in files])
+          rules = "\n".join(f["content"] for f in files)
+          # Safety check before committing to a public repo
+          problems = []
+          if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", rules): problems.append("email-like string")
+          if re.search(r"==\s*['\"][A-Za-z0-9_-]{20,}['\"]", rules): problems.append("hardcoded id literal comparison")
+          if re.search(r"(?i)(secret|password|api[_-]?key|private[_-]?key)\s*[:=]", rules): problems.append("secret-like assignment")
+          if problems:
+              print("SAFETY_CHECK_FAILED:", problems)
+              sys.exit(2)
+          print("SAFETY_CHECK: clean, rules bytes:", len(rules))
           r3 = requests.get(f"https://firestore.googleapis.com/v1/projects/{proj}/databases/(default)/collectionGroups/-/indexes", headers=h)
-          print("INDEXES_STATUS:", r3.status_code)
-          print("===INDEXES_JSON_BEGIN===")
-          print(r3.text)
-          print("===INDEXES_JSON_END===")
+          print("INDEXES_STATUS:", r3.status_code, r3.text[:500])
+          r3.raise_for_status()
+          raw = r3.json().get("indexes", [])
+          print("INDEX_COUNT:", len(raw))
+          out_indexes = []
+          for idx in raw:
+              m = re.search(r"collectionGroups/([^/]+)/indexes/", idx["name"])
+              fields = []
+              for f in idx.get("fields", []):
+                  if f["fieldPath"] == "__name__":
+                      continue
+                  entry = {"fieldPath": f["fieldPath"]}
+                  if "order" in f: entry["order"] = f["order"]
+                  if "arrayConfig" in f: entry["arrayConfig"] = f["arrayConfig"]
+                  fields.append(entry)
+              out_indexes.append({
+                  "collectionGroup": m.group(1) if m else "unknown",
+                  "queryScope": idx.get("queryScope", "COLLECTION"),
+                  "fields": fields,
+              })
+              print("INDEX:", out_indexes[-1])
+          with open("firestore.rules", "w") as fh:
+              fh.write(rules if rules.endswith("\n") else rules + "\n")
+          with open("firestore.indexes.json", "w") as fh:
+              json.dump({"indexes": out_indexes, "fieldOverrides": []}, fh, indent=2)
+              fh.write("\n")
+          with open("firebase.json") as fh:
+              cfg = json.load(fh)
+          cfg["firestore"] = {"rules": "firestore.rules", "indexes": "firestore.indexes.json"}
+          with open("firebase.json", "w") as fh:
+              json.dump(cfg, fh, indent=2)
+              fh.write("\n")
+          print("WROTE firestore.rules, firestore.indexes.json, firebase.json")
           PY
+      - name: Commit exported files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add firestore.rules firestore.indexes.json firebase.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Export live Firestore rules and indexes from Firebase"
+            git push
+          fi
