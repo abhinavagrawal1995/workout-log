@@ -1,11 +1,24 @@
 {
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  },
   "hosting": {
     "public": ".",
     "ignore": [
       "firebase.json",
       ".firebaserc",
       ".github/**",
-      "**/.*"
+      "**/.*",
+      "firestore.rules",
+      "firestore.indexes.json",
+      "README.md",
+      "SETUP.md",
+      "AGENTS.md",
+      "firebase-config.template.js",
+      "tools/**",
+      "tests/**",
+      "**/node_modules/**"
     ],
     "rewrites": [
       {
@@ -33,5 +46,20 @@
         ]
       }
     ]
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "firestore": {
+      "port": 8080
+    },
+    "hosting": {
+      "port": 5050
+    },
+    "ui": {
+      "enabled": true,
+      "port": 4000
+    }
   }
 }
