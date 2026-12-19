@@ -18,19 +18,19 @@ jobs:
           from google.oauth2 import service_account
           from google.auth.transport.requests import Request
           info = json.loads(os.environ["SA_JSON"])
-          print("SA_EMAIL:", info.get("client_email"))
+          print("::notice::SA_EMAIL " + str(info.get("client_email")))
           creds = service_account.Credentials.from_service_account_info(
               info, scopes=["https://www.googleapis.com/auth/cloud-platform"])
           creds.refresh(Request())
           h = {"Authorization": "Bearer " + creds.token}
           proj = "workout-log-8e6cb"
           r = requests.get(f"https://firebaserules.googleapis.com/v1/projects/{proj}/releases/cloud.firestore", headers=h)
-          print("RELEASE_STATUS:", r.status_code, r.text[:500])
+          print(f"::notice::RELEASE_STATUS {r.status_code} {r.text[:400]}")
           r.raise_for_status()
           ruleset = r.json()["rulesetName"]
           print("RULESET:", ruleset)
           r2 = requests.get(f"https://firebaserules.googleapis.com/v1/{ruleset}", headers=h)
-          print("RULESET_STATUS:", r2.status_code)
+          print(f"::notice::RULESET_STATUS {r2.status_code} {r2.text[:200]}")
           r2.raise_for_status()
           files = r2.json()["source"]["files"]
           print("RULE_FILES:", [f["name"] for f in files])
@@ -45,7 +45,7 @@ jobs:
               sys.exit(2)
           print("SAFETY_CHECK: clean, rules bytes:", len(rules))
           r3 = requests.get(f"https://firestore.googleapis.com/v1/projects/{proj}/databases/(default)/collectionGroups/-/indexes", headers=h)
-          print("INDEXES_STATUS:", r3.status_code, r3.text[:500])
+          print(f"::notice::INDEXES_STATUS {r3.status_code} {r3.text[:400]}")
           r3.raise_for_status()
           raw = r3.json().get("indexes", [])
           print("INDEX_COUNT:", len(raw))
