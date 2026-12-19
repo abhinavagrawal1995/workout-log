@@ -9,6 +9,7 @@
       "firebase.json",
       ".firebaserc",
       ".github/**",
+      ".kiro/**",
       "**/.*",
       "**/firestore.rules",
       "**/firestore.indexes.json",
