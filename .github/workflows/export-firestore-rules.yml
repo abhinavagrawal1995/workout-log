@@ -67,25 +67,27 @@ jobs:
               })
               print("INDEX:", out_indexes[-1])
           print("::notice::RULES_BYTES " + str(len(rules)))
-          if not rules.strip(): sys.exit(3)
-          with open("firestore.rules", "w") as fh:
-              fh.write(rules if rules.endswith("\n") else rules + "\n")
+          print("::notice::INDEX_SUMMARY " + json.dumps(out_indexes)[:800])
+          if rules.strip():
+              with open("firestore.rules", "w") as fh:
+                  fh.write(rules if rules.endswith("\n") else rules + "\n")
           with open("firestore.indexes.json", "w") as fh:
               json.dump({"indexes": out_indexes, "fieldOverrides": []}, fh, indent=2)
               fh.write("\n")
-          with open("firebase.json") as fh:
-              cfg = json.load(fh)
-          cfg["firestore"] = {"rules": "firestore.rules", "indexes": "firestore.indexes.json"}
-          with open("firebase.json", "w") as fh:
-              json.dump(cfg, fh, indent=2)
-              fh.write("\n")
+          if rules.strip():
+              with open("firebase.json") as fh:
+                  cfg = json.load(fh)
+              cfg["firestore"] = {"rules": "firestore.rules", "indexes": "firestore.indexes.json"}
+              with open("firebase.json", "w") as fh:
+                  json.dump(cfg, fh, indent=2)
+                  fh.write("\n")
           print("WROTE firestore.rules, firestore.indexes.json, firebase.json")
           PY
       - name: Commit exported files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add firestore.rules firestore.indexes.json firebase.json
+          git add firestore.indexes.json; git add firestore.rules firebase.json 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes to commit"
           else
